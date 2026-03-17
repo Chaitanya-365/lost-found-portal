@@ -11,9 +11,5 @@
       "src": "/(.*)",
       "dest": "app.py"
     }
-  ],
-  "env": {
-    "SECRET_KEY": "@secret_key",
-    "FLASK_ENV": "production"
-  }
+  ]
 }
