@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.item_name }} - Lost and Found Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card" data-aos="fade-up">
+                <div class="card-header d-flex justify-content-between align-items-center py-3"
+                     style="background: var(--primary-gradient) !important; border-radius: 20px 20px 0 0 !important;">
+                    <h3 class="mb-0 text-white">{{ item.item_name }}</h3>
+                    <span class="status-{{ item.status }}">
+                        <i class="bi bi-{% if item.status == 'lost' %}exclamation-triangle{% elif item.status == 'found' %}check-circle{% else %}hand-index{% endif %}-fill"></i>
+                        {{ item.status.title() }}
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-6">
+                            {% if item.image_filename %}
+                                <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" 
+                                     class="img-fluid rounded shadow" alt="{{ item.item_name }}"
+                                     style="width: 100%; height: 350px; object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                     style="height: 350px;">
+                                    <div class="text-center">
+                                        <i class="bi bi-image display-1 text-muted"></i>
+                                        <p class="text-muted mt-2">No Image Available</p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="bi bi-info-circle-fill text-primary"></i> Item Details
+                                    </h5>
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong><i class="bi bi-tag-fill"></i> Category:</strong></td>
+                                            <td>
+                                                <span class="badge bg-primary">{{ item.category or 'Uncategorized' }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="bi bi-flag-fill"></i> Status:</strong></td>
+                                            <td>
+                                                <span class="status-{{ item.status }}">
+                                                    {{ item.status.title() }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% if item.date_lost %}
+                                        <tr>
+                                            <td><strong><i class="bi bi-calendar-fill"></i> Date Lost:</strong></td>
+                                            <td>{{ item.date_lost }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if item.date_found %}
+                                        <tr>
+                                            <td><strong><i class="bi bi-calendar-check-fill"></i> Date Found:</strong></td>
+                                            <td>{{ item.date_found }}</td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if item.location_lost %}
+                                        <tr>
+                                            <td><strong><i class="bi bi-geo-alt-fill"></i> Lost Location:</strong></td>
+                                            <td>
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-map"></i> {{ item.location_lost }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                        {% if item.location_found %}
+                                        <tr>
+                                            <td><strong><i class="bi bi-geo-alt-fill"></i> Found Location:</strong></td>
+                                            <td>
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-map"></i> {{ item.location_found }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {% endif %}
+                                        <tr>
+                                            <td><strong><i class="bi bi-person-fill"></i> Posted by:</strong></td>
+                                            <td>
+                                                <span class="fw-semibold">{{ item.user_name }}</span>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong><i class="bi bi-clock-fill"></i> Posted on:</strong></td>
+                                            <td>{{ item.created_at | format_date }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5 class="mb-3">
+                            <i class="bi bi-card-text"></i> Description
+                        </h5>
+                        <div class="card border-0 bg-light">
+                            <div class="card-body">
+                                <p class="mb-0">{{ item.description }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% if session.user_id and item.status != 'claimed' and item.user_id != session.user_id %}
+                        <div class="mt-4 text-center">
+                            <a href="{{ url_for('claim_item', item_id=item.id) }}" 
+                               class="btn btn-gradient btn-lg">
+                                <i class="bi bi-hand-index-fill"></i> Claim This Item
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if similar_items %}
+            <div class="card mt-4" data-aos="fade-up" data-aos-delay="200">
+                <div class="card-header py-3" style="background: var(--success-gradient) !important;">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-search-heart"></i> Smart Matches
+                        <span class="badge bg-white text-success ms-2">{{ similar_items|length }}</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for similar in similar_items %}
+                        <div class="col-md-6 mb-3" data-aos="fade-up" data-aos-delay="{{ loop.index * 50 }}">
+                            <div class="card border h-100">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <h6 class="card-title fw-bold">{{ similar.item_name }}</h6>
+                                        <span class="status-{{ similar.status }}">
+                                            {{ similar.status.title() }}
+                                        </span>
+                                    </div>
+                                    <p class="card-text small text-muted">{{ similar.description[:80] }}...</p>
+                                    {% if similar.match_score %}
+                                        <div class="mb-2">
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-star-fill"></i> Match Score: {{ similar.match_score }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                    <a href="{{ url_for('view_item', item_id=similar.id) }}" 
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye-fill"></i> View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card" data-aos="fade-left" data-aos-delay="100">
+                <div class="card-header py-3" style="background: var(--warning-gradient) !important;">
+                    <h5 class="mb-0 text-white">
+                        <i class="bi bi-person-circle"></i> Contact Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center" 
+                             style="width: 80px; height: 80px;">
+                            <i class="bi bi-person-fill text-white display-6"></i>
+                        </div>
+                        <h6 class="mt-2 mb-0">{{ item.user_name }}</h6>
+                        <small class="text-muted">Item Owner</small>
+                    </div>
+                    
+                    {% if session.user_id %}
+                        <button class="btn btn-gradient w-100 mb-3" onclick="showContactInfo()">
+                            <i class="bi bi-envelope-fill"></i> Show Contact
+                        </button>
+                        <div id="contactInfo" class="alert alert-success" style="display: none;">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-envelope-check-fill"></i> Contact Details
+                            </h6>
+                            <p class="mb-1">
+                                <strong>Email:</strong> {{ item.user_email }}
+                            </p>
+                            <small class="text-muted">
+                                Please be respectful when contacting the owner.
+                            </small>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill"></i>
+                            <strong>Login Required</strong>
+                            <p class="mb-0 mt-2">
+                                Please <a href="{{ url_for('login') }}" class="text-decoration-none">login</a> 
+                                to see contact information.
+                            </p>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="mt-3">
+                        <h6 class="mb-3">
+                            <i class="bi bi-shield-check"></i> Safety Tips
+                        </h6>
+                        <ul class="list-unstyled small">
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                Meet in public places
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                Verify item ownership
+                            </li>
+                            <li class="mb-2">
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                Bring identification
+                            </li>
+                            <li>
+                                <i class="bi bi-check-circle-fill text-success"></i>
+                                Trust your instincts
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showContactInfo() {
+    const contactDiv = document.getElementById('contactInfo');
+    const button = event.target;
+    
+    if (contactDiv.style.display === 'none') {
+        contactDiv.style.display = 'block';
+        button.innerHTML = '<i class="bi bi-envelope-fill"></i> Hide Contact';
+        button.classList.remove('btn-gradient');
+        button.classList.add('btn-outline-secondary');
+    } else {
+        contactDiv.style.display = 'none';
+        button.innerHTML = '<i class="bi bi-envelope-fill"></i> Show Contact';
+        button.classList.remove('btn-outline-secondary');
+        button.classList.add('btn-gradient');
+    }
+}
+</script>
+{% endblock %}

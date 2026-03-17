@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Claim Item - Lost and Found Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h3 class="mb-0">
+                        <i class="bi bi-hand-index"></i> Claim Item: {{ item.item_name }}
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        Please provide details to help verify your claim for this item.
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h5>Item Details</h5>
+                        <p><strong>Description:</strong> {{ item.description }}</p>
+                        {% if item.location_found %}
+                        <p><strong>Found Location:</strong> {{ item.location_found }}</p>
+                        {% endif %}
+                        {% if item.date_found %}
+                        <p><strong>Date Found:</strong> {{ item.date_found }}</p>
+                        {% endif %}
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Claim Description *</label>
+                            <textarea name="claim_description" class="form-control" rows="5" required
+                                      placeholder="Please describe how you lost this item, any distinguishing features, and any other details that can help verify your ownership..."></textarea>
+                            <div class="form-text">
+                                Be as specific as possible to help verify your claim.
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            <strong>Note:</strong> False claims may result in account suspension. Please only claim items that genuinely belong to you.
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('view_item', item_id=item.id) }}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Back to Item
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Submit Claim
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}My Items - Lost and Found Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+            <i class="bi bi-list"></i> My Posted Items
+        </h2>
+        <a href="{{ url_for('add_item') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add New Item
+        </a>
+    </div>
+    
+    {% if items %}
+        <div class="row">
+            {% for item in items %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">{{ item.item_name }}</h5>
+                            <div>
+                                <span class="badge status-{{ item.status }}">{{ item.status.title() }}</span>
+                                {% if item.claim_status %}
+                                    <span class="badge bg-info ms-1">{{ item.claim_status.title() }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</p>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-tag"></i> {{ item.category or 'Uncategorized' }}
+                                </small>
+                            </div>
+                            
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> Posted on {{ item.created_at | format_date }}
+                                </small>
+                            </div>
+                            
+                            {% if item.claim_status == 'pending' %}
+                                <div class="alert alert-warning py-2">
+                                    <i class="bi bi-clock"></i> This item has a pending claim that needs review.
+                                </div>
+                            {% endif %}
+                            
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('view_item', item_id=item.id) }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                                {% if item.status != 'claimed' %}
+                                    <button class="btn btn-outline-success btn-sm" onclick="markAsFound('{{ item.id }}')">
+                                        <i class="bi bi-check-circle"></i> Mark as Found
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-1 text-muted"></i>
+            <h3 class="mt-3">No Items Posted</h3>
+            <p class="text-muted">You haven't posted any lost or found items yet.</p>
+            <a href="{{ url_for('add_item') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Your First Item
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function markAsFound(itemId) {
+    if (confirm('Are you sure you want to mark this item as found?')) {
+        // In a real application, you would make an AJAX call here
+        // For now, we'll just show a message
+        alert('Feature coming soon! This will update the item status to found.');
+    }
+}
+</script>
+{% endblock %}

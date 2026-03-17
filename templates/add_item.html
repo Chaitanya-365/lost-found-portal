@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+
+{% block title %}Add Item - Lost and Found Portal{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card" data-aos="fade-up">
+                <div class="card-header bg-primary text-white text-center py-4" 
+                     style="background: var(--primary-gradient) !important; border-radius: 20px 20px 0 0 !important;">
+                    <h3 class="mb-0">
+                        <i class="bi bi-plus-circle-fill"></i> Add New Item
+                    </h3>
+                    <p class="mb-0 mt-2 opacity-75">Help someone find their lost treasure</p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data">
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-box-fill"></i> Item Name *
+                                </label>
+                                <input type="text" name="item_name" class="form-control" required 
+                                       placeholder="e.g., Black Leather Wallet">
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-tags-fill"></i> Category
+                                </label>
+                                <select name="category" class="form-select">
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">
+                                        <i class="bi bi-laptop"></i> Electronics
+                                    </option>
+                                    <option value="Jewelry">
+                                        <i class="bi bi-gem"></i> Jewelry
+                                    </option>
+                                    <option value="Clothing">
+                                        <i class="bi bi-bag"></i> Clothing
+                                    </option>
+                                    <option value="Documents">
+                                        <i class="bi bi-file-earmark-text"></i> Documents
+                                    </option>
+                                    <option value="Keys">
+                                        <i class="bi bi-key"></i> Keys
+                                    </option>
+                                    <option value="Wallet/Purse">
+                                        <i class="bi bi-wallet2"></i> Wallet/Purse
+                                    </option>
+                                    <option value="Books">
+                                        <i class="bi bi-book"></i> Books
+                                    </option>
+                                    <option value="Accessories">
+                                        <i class="bi bi-watch"></i> Accessories
+                                    </option>
+                                    <option value="Other">
+                                        <i class="bi bi-three-dots"></i> Other
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-card-text"></i> Description *
+                            </label>
+                            <textarea name="description" class="form-control" rows="4" required
+                                      placeholder="Provide detailed description including color, brand, distinguishing features..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-flag-fill"></i> Status *
+                                </label>
+                                <select name="status" class="form-select" required id="statusSelect">
+                                    <option value="">Select Status</option>
+                                    <option value="lost">
+                                        <i class="bi bi-exclamation-triangle-fill"></i> Lost
+                                    </option>
+                                    <option value="found">
+                                        <i class="bi bi-check-circle-fill"></i> Found
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-calendar-fill"></i> Date
+                                </label>
+                                <input type="date" name="date_lost" class="form-control" id="dateField">
+                            </div>
+                        </div>
+
+                        <div class="mb-4" id="locationLostDiv">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-geo-alt-fill"></i> Where was it lost?
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input type="text" name="location_lost" class="form-control" 
+                                       placeholder="e.g., Library, Cafeteria, Bus stop...">
+                            </div>
+                        </div>
+
+                        <div class="mb-4" id="locationFoundDiv" style="display: none;">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-geo-alt-fill"></i> Where was it found?
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="bi bi-geo-alt"></i>
+                                </span>
+                                <input type="text" name="location_found" class="form-control" 
+                                       placeholder="e.g., Library, Cafeteria, Bus stop...">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-image-fill"></i> Upload Image
+                            </label>
+                            <div class="border rounded p-3 text-center" style="border-style: dashed !important;">
+                                <input type="file" name="image" class="form-control" accept="image/*" id="imageInput">
+                                <div class="form-text mt-2">
+                                    <i class="bi bi-cloud-upload"></i> 
+                                    Optional: Upload a clear photo of the item (Max 5MB)
+                                </div>
+                                <div id="imagePreview" class="mt-3"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-gradient btn-lg">
+                                <i class="bi bi-check-circle-fill"></i> Submit Item
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('statusSelect').addEventListener('change', function() {
+    const status = this.value;
+    const locationLostDiv = document.getElementById('locationLostDiv');
+    const locationFoundDiv = document.getElementById('locationFoundDiv');
+    const dateField = document.getElementById('dateField');
+    
+    if (status === 'lost') {
+        locationLostDiv.style.display = 'block';
+        locationFoundDiv.style.display = 'none';
+        dateField.name = 'date_lost';
+        dateField.placeholder = 'Date when item was lost';
+    } else if (status === 'found') {
+        locationLostDiv.style.display = 'none';
+        locationFoundDiv.style.display = 'block';
+        dateField.name = 'date_found';
+        dateField.placeholder = 'Date when item was found';
+    } else {
+        locationLostDiv.style.display = 'none';
+        locationFoundDiv.style.display = 'none';
+    }
+});
+
+// Image preview
+document.getElementById('imageInput').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.innerHTML = `
+                <img src="${e.target.result}" class="img-fluid rounded" style="max-height: 200px;" alt="Preview">
+                <p class="mt-2 mb-0 text-success">
+                    <i class="bi bi-check-circle-fill"></i> Image selected: ${file.name}
+                </p>
+            `;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        preview.innerHTML = '';
+    }
+});
+</script>
+{% endblock %}

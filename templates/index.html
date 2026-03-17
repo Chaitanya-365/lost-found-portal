@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Lost and Found Portal{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container hero-content">
+        <div class="text-center">
+            <h1 class="hero-title">
+                <i class="bi bi-search-heart floating"></i> Lost & Found Portal
+            </h1>
+            <p class="hero-subtitle">Reuniting people with their precious belongings through innovative technology</p>
+            
+            <div class="search-container">
+                <form method="GET" class="position-relative">
+                    <input type="text" name="search" class="search-input" 
+                           placeholder="Search for lost treasures..." value="{{ search_query }}">
+                    <button type="submit" class="search-btn">
+                        <i class="bi bi-search"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-section" data-aos="fade-up">
+        <h3 class="mb-4">
+            <i class="bi bi-funnel-fill"></i> Smart Filters
+            <span class="badge-count">{{ items|length }}</span>
+        </h3>
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-tag-fill"></i> Category
+                </label>
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category }}" {% if category_filter == category %}selected{% endif %}>
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-flag-fill"></i> Status
+                </label>
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="lost" {% if status_filter == 'lost' %}selected{% endif %}>
+                        <i class="bi bi-exclamation-triangle-fill"></i> Lost
+                    </option>
+                    <option value="found" {% if status_filter == 'found' %}selected{% endif %}>
+                        <i class="bi bi-check-circle-fill"></i> Found
+                    </option>
+                    <option value="claimed" {% if status_filter == 'claimed' %}selected{% endif %}>
+                        <i class="bi bi-hand-index-fill"></i> Claimed
+                    </option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label fw-bold">
+                    <i class="bi bi-geo-alt-fill"></i> Location
+                </label>
+                <input type="text" name="location" class="form-control" 
+                       placeholder="Enter location..." value="{{ location_filter }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">&nbsp;</label>
+                <div>
+                    <button type="submit" class="btn btn-gradient w-100">
+                        <i class="bi bi-funnel"></i> Filter
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-12">
+            <h2 class="section-title" data-aos="fade-right">
+                <i class="bi bi-grid-3x3-gap-fill"></i> Discover Items
+            </h2>
+        </div>
+    </div>
+
+    {% if items %}
+        <div class="row">
+            {% for item in items %}
+                <div class="col-lg-4 col-md-6 mb-4" data-aos="fade-up" data-aos-delay="{{ loop.index * 100 }}">
+                    <div class="card h-100">
+                        {% if item.image_filename %}
+                            <img src="{{ url_for('static', filename='uploads/' + item.image_filename) }}" 
+                                 class="card-img-top" alt="{{ item.item_name }}">
+                        {% else %}
+                            <div class="card-img-top d-flex align-items-center justify-content-center bg-light" 
+                                 style="height: 250px;">
+                                <div class="text-center">
+                                    <i class="bi bi-image display-1 text-muted"></i>
+                                    <p class="text-muted mt-2">No Image</p>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title fw-bold">{{ item.item_name }}</h5>
+                                <span class="status-{{ item.status }}">
+                                    <i class="bi bi-{% if item.status == 'lost' %}exclamation-triangle{% elif item.status == 'found' %}check-circle{% else %}hand-index{% endif %}-fill"></i>
+                                    {{ item.status.title() }}
+                                </span>
+                            </div>
+                            <p class="card-text text-muted">{{ item.description[:120] }}{% if item.description|length > 120 %}...{% endif %}</p>
+                            
+                            <div class="mb-3">
+                                <small class="text-muted d-block">
+                                    <i class="bi bi-tag-fill"></i> 
+                                    <span class="fw-semibold">{{ item.category or 'Uncategorized' }}</span>
+                                </small>
+                            </div>
+                            
+                            {% if item.location_found or item.location_lost %}
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">
+                                        <i class="bi bi-geo-alt-fill"></i> 
+                                        {% if item.status == 'found' and item.location_found %}
+                                            <span class="fw-semibold">Found at:</span> {{ item.location_found }}
+                                        {% elif item.status == 'lost' and item.location_lost %}
+                                            <span class="fw-semibold">Lost at:</span> {{ item.location_lost }}
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            {% endif %}
+                            
+                            <div class="mb-3">
+                                <small class="text-muted d-block">
+                                    <i class="bi bi-person-fill"></i> 
+                                    <span class="fw-semibold">Posted by:</span> {{ item.user_name }}
+                                </small>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('view_item', item_id=item.id) }}" 
+                                   class="btn btn-gradient">
+                                    <i class="bi bi-eye-fill"></i> View Details
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-5" data-aos="fade-up">
+            <div class="mb-4">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+            </div>
+            <h3 class="mb-3">No Items Found</h3>
+            <p class="text-muted mb-4">Try adjusting your search criteria or be the first to add an item.</p>
+            {% if session.user_id %}
+                <a href="{{ url_for('add_item') }}" class="btn btn-gradient btn-lg">
+                    <i class="bi bi-plus-circle-fill"></i> Add Your First Item
+                </a>
+            {% else %}
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary me-2">
+                            <i class="bi bi-person-plus-fill"></i> Register
+                        </a>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Floating Action Button -->
+{% if session.user_id %}
+<div class="position-fixed bottom-0 end-0 p-4" style="z-index: 1000;">
+    <a href="{{ url_for('add_item') }}" class="btn btn-gradient btn-lg rounded-circle shadow-lg" 
+       style="width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+        <i class="bi bi-plus-lg"></i>
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Add smooth scroll behavior
+document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        document.querySelector(this.getAttribute('href')).scrollIntoView({
+            behavior: 'smooth'
+        });
+    });
+});
+
+// Add search animation
+const searchInput = document.querySelector('.search-input');
+if (searchInput) {
+    searchInput.addEventListener('focus', function() {
+        this.parentElement.style.transform = 'scale(1.02)';
+    });
+    
+    searchInput.addEventListener('blur', function() {
+        this.parentElement.style.transform = 'scale(1)';
+    });
+}
+</script>
+{% endblock %}
